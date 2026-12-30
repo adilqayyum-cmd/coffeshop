@@ -62,12 +62,6 @@ pipeline {
         }
 
         stage('Deploy') {
-            when {
-                anyOf {
-                    branch 'main'
-                    
-                }
-            }
             steps {
                 bat 'npx --yes vercel@latest deploy . --prod --yes'
             }
