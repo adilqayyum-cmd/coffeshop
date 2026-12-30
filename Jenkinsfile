@@ -5,6 +5,11 @@ pipeline {
         timeout(time: 15, unit: 'MINUTES')
     }
 
+    environment {
+        VERCEL_ORG_ID = 'team_jx1exPdxrmCJNp4FbxpJkJDZ'
+        VERCEL_PROJECT_ID = 'prj_7j2tgERlxNmlIvv5hm5Lx3OUVQPw'
+    }
+
     stages {
         stage('Checkout') {
             steps {
