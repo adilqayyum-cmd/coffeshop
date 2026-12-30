@@ -5,10 +5,6 @@ pipeline {
         timeout(time: 15, unit: 'MINUTES')
     }
 
-    environment {
-        VERCEL_TOKEN = credentials('vercel_token')
-    }
-
     stages {
         stage('Checkout') {
             steps {
@@ -68,7 +64,7 @@ pipeline {
                 }
             }
             steps {
-                bat 'npx --yes vercel@latest deploy . --prod --yes --token=%VERCEL_TOKEN%'
+                bat 'npx --yes vercel@latest deploy . --prod --yes'
             }
         }
     }
