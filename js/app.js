@@ -147,7 +147,7 @@
       id: "matcha-latte",
       name: "Ceremonial Matcha Latte",
       category: "noncoffee",
-      price: 5.1200,
+      price: 3.45,
       tags: ["Vegan"],
       sizes: [{ label: "12 oz", delta: 0 }, { label: "16 oz", delta: 0.75 }],
       image: "assets/images/menu-matcha-latte.jpg",
