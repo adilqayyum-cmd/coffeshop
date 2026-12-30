@@ -18,44 +18,45 @@ pipeline {
 
         stage('Verify') {
             steps {
-                powershell '''
-                $ErrorActionPreference = 'Stop'
-                $root = $env:WORKSPACE
-                $missing = @()
+                script {
+                    powershell '''
+                    $ErrorActionPreference = 'Stop'
+                    $root = $env:WORKSPACE
+                    $missing = @()
 
-                # Required entry files
-                foreach ($f in @('index.html', 'css/styles.css', 'js/app.js', 'assets/favicon.svg')) {
-                    if (-not (Test-Path (Join-Path $root $f))) { $missing += $f }
+                    foreach ($f in @('index.html', 'css/styles.css', 'js/app.js', 'assets/favicon.svg')) {
+                        if (-not (Test-Path (Join-Path $root $f))) { $missing += $f }
+                    }
+
+                    $html = Get-Content (Join-Path $root 'index.html') -Raw
+                    $js   = Get-Content (Join-Path $root 'js/app.js') -Raw
+
+                    $pattern = '(?:src|href)="((?:assets|css|js)/[^"]+)"|image: +"((?:assets|css|js)/[^"]+)"'
+                    $refs = [regex]::Matches($html + $js, $pattern)
+                    foreach ($m in $refs) {
+                        $path = if ($m.Groups[1].Success) { $m.Groups[1].Value } else { $m.Groups[2].Value }
+                        if (-not (Test-Path (Join-Path $root $path))) { $missing += $path }
+                    }
+                    $missing = $missing | Sort-Object -Unique
+
+                    if ($missing.Count -gt 0) {
+                        Write-Host 'Missing local files referenced by the site:'
+                        $missing | ForEach-Object { Write-Host "  - $_" }
+                        exit 1
+                    }
+
+                    $node = Get-Command node -ErrorAction SilentlyContinue
+                    if ($node) {
+                        node --check (Join-Path $root 'js/app.js')
+                        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                        Write-Host 'js/app.js syntax is valid.'
+                    } else {
+                        Write-Host 'node not found on agent - skipping JS syntax check.'
+                    }
+
+                    Write-Host 'All local asset references resolve.'
+                    '''
                 }
-
-                # Every local asset referenced by the site must exist
-                $html = Get-Content (Join-Path $root 'index.html') -Raw
-                $js   = Get-Content (Join-Path $root 'js/app.js') -Raw
-                $refs = [regex]::Matches($html + $js, '(?:src|href)="((?:assets|css|js)/[^"]+)"|image:\s*"((?:assets|css|js)/[^"]+)"')
-                foreach ($m in $refs) {
-                    $path = if ($m.Groups[1].Success) { $m.Groups[1].Value } else { $m.Groups[2].Value }
-                    if (-not (Test-Path (Join-Path $root $path))) { $missing += $path }
-                }
-                $missing = $missing | Sort-Object -Unique
-
-                if ($missing.Count -gt 0) {
-                    Write-Host 'Missing local files referenced by the site:'
-                    $missing | ForEach-Object { Write-Host "  - $_" }
-                    exit 1
-                }
-
-                # JavaScript syntax check (skipped if node is not installed on the agent)
-                $node = Get-Command node -ErrorAction SilentlyContinue
-                if ($node) {
-                    node --check (Join-Path $root 'js/app.js')
-                    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-                    Write-Host 'js/app.js syntax is valid.'
-                } else {
-                    Write-Host 'node not found on agent — skipping JS syntax check.'
-                }
-
-                Write-Host 'All local asset references resolve.'
-                '''
             }
         }
 
@@ -77,7 +78,7 @@ pipeline {
             echo 'Site deployed to Vercel production.'
         }
         failure {
-            echo 'Pipeline failed — check the Verify stage output.'
+            echo 'Pipeline failed - check the Verify stage output.'
         }
     }
 }
