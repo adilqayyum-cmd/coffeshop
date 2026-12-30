@@ -219,7 +219,7 @@
       id: "chocolate-chip-cookie",
       name: "Chocolate Chunk Cookie",
       category: "bakery",
-      price: 3.25,
+      price: 3.26,
       tags: [],
       sizes: [],
       image: "assets/images/menu-chocolate-chip-cookie.jpg",
