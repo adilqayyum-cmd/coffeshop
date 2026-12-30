@@ -169,7 +169,7 @@
     },
     {
       id: "hot-chocolate",
-      name: "Dark Hot Chocolate",
+      name: "Dark Hot1 Chocolate",
       category: "noncoffee",
       price: 4.95,
       tags: [],
